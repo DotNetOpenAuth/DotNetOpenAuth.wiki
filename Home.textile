@@ -1,3 +1,5 @@
+**Features**
+
 Compiled library that adds support for your site visitors to login with their OpenIDs by just dropping an ASP.NET control onto your page. It’s that easy. An AJAX-style OpenID Selector control is also included for a slick, streamlined user experience.
 
 * Give your site members their own OpenIDs with the provider support included in this library.
