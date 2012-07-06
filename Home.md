@@ -1,4 +1,7 @@
 ## Documentation
+_Note: We are in the process of moving existing documentation over to GitHub._
+
+* [Configuration]
 
 ## Community
 ### Groups
