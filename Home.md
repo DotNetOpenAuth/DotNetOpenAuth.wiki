@@ -7,6 +7,8 @@ _Note: We are in the process of moving existing documentation over to GitHub._
 ### API Documentation
 * [API documentation](http://docs.dotnetopenauth.net/master/) automatically generated from latest source
 
+[Roadmap](Roadmap)
+
 ## Community
 ### Groups
 Our primary community channel is currently our [Google Group](https://groups.google.com/forum/#!forum/dotnetopenid) (https://groups.google.com/forum/#!forum/dotnetopenid). 
