@@ -10,4 +10,4 @@ v5.0 planning is beginning. As the plans are now, here are the highlights:
 * Switch all HTTP traffic from DNOA to use HttpClient instead of HttpWebRequest, and use HttpRequestMessage instead of HttpRequestBase as the common element of describing an incoming request.
 * Possible use of MEF for composing extensions, etc.
 * Removal of all web.config options in favor of only programmatic configuration. (May be required by target platform not including config section types.)
- * Removal of all dependencies on Microsoft Code Contracts.
+* Removal of all dependencies on Microsoft Code Contracts.
