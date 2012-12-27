@@ -11,3 +11,4 @@ v5.0 planning is beginning. As the plans are now, here are the highlights:
 * Possible use of MEF for composing extensions, etc.
 * Removal of all web.config options in favor of only programmatic configuration. (May be required by target platform not including config section types.)
 * Removal of all dependencies on Microsoft Code Contracts.
+* More unit testable (by virtue of `HttpClient` use, full programmatic configurability, etc.)
