@@ -2,12 +2,12 @@
 _Note: We are in the process of moving existing documentation over to GitHub._
 
 ### Guidance
-* [Configuration](Configuration)
+* [Configuration](wiki/Configuration)
 
 ### API Documentation
 * [API documentation](http://docs.dotnetopenauth.net/master/) automatically generated from latest source
 
-[Roadmap](Roadmap)
+[Roadmap](wiki/Roadmap)
 
 ## Community
 ### Groups
