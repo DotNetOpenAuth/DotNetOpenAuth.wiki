@@ -5,7 +5,7 @@ The v4.2 release is right around the corner. It will finally stabilize on the OA
 
 v5.0 planning is beginning. As the plans are now, here are the highlights:
 * API breaking changes allowed.
-* Portable class library, targeting .NET 4.5, Windows Phone 8 and Windows Store apps
+* Portable class library, targeting .NET 4.5, Windows Phone 8 and Windows Store apps (**at risk**)
 * Greatly simplified OAuth 1 consumer API
 * Switch to C# 5 Async style methods to increase scalability of high traffic servers.
 * Switch all HTTP traffic from DNOA to use HttpClient instead of HttpWebRequest, and use HttpRequestMessage instead of HttpRequestBase as the common element of describing an incoming request.
