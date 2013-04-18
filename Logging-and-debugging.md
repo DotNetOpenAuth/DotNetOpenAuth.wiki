@@ -2,9 +2,8 @@ You have two options when it comes to logging and debugging DotNetOpenAuth. Both
 
 but first,
 
->     As a preamble, be advised that logging can potentially emit messages that could compromise the security of your system if those logs were leaked.  Specifically log messages may include personally identifiable information or even symmetric secrets that might enable user identity spoofing.  
-
->     Log responsibly: store your logs in a secure place.
+> As a preamble, be advised that logging can potentially emit messages that could compromise the security of your system if those logs were leaked.  Specifically log messages may include personally identifiable information or even symmetric secrets that might enable user identity spoofing.  
+> Log responsibly: store your logs in a secure place.
 
 ### Requirements
 
