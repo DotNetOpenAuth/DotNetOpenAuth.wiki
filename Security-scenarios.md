@@ -46,7 +46,7 @@ The CreateClient method also defines the client secret (“password”) to be us
 
 _Listing 1_
 
-````c#
+```c#
 public class AuthHelper
 {
        public static WebServerClient CreateClient()
@@ -66,7 +66,7 @@ public class AuthHelper
                return authServerDescription;
        }
 }
-````
+```
 
 The controller shown in Listing 2 illustrates how a WebClient instance can be used in an ASP.NET MVC project. The whole process starts with the OAuth action method which determines if it is being initiated directly by the user or retrieved by the authorization server once the user has granted access to his resources. If the latter is the case, the code parameter which can be exchanged by the web application for the required token, is being called.
 
