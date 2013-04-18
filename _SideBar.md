@@ -1,19 +1,19 @@
 *Introduction*
-* [Security Scenarios](./SecurityScenarios)
+* [[Security Scenarios]]
 
 *Configuration*
-* [Configuring DotNetOpenAuth](Configuration)
+* [[Configuring DotNetOpenAuth]]
 
 *OpenID*
-* [Technical Overview](OpenID-TechnicalOverview)
-* [Creating an OpenID Relying Party (programatically)](OpenID-RelyingParty-Code)
-* [Creating an OpenID Relying Party (ASP.NET Controls)](OpenID-RelyingParty-Controls)
-* [Logging and Debugging](OpenID-LoggingAndDebugging)
-* [Getting User Attributes](OpenID-SimpleRegistration)
-* [Enhancements](OpenID-Enhancements)
+* [[Technical Overview]]
+* [[Creating an OpenID Relying Party (programatically)]]
+* [[Creating an OpenID Relying Party (ASP.NET Controls)]]
+* [[Logging and Debugging]]
+* [[Getting User Attributes]]
+* [[Enhancements]]
 
 *API Documentation*
-* [Online Documents](http://docs.dotnetopenauth.net/master/)
+* [[Online Documents]]
 
 *Want help?*
 * [Contributing Guide](Contributing)
