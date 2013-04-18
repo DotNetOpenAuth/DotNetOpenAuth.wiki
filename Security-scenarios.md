@@ -47,25 +47,27 @@ The CreateClient method also defines the client secret (“password”) to be us
 _Listing 1_
 
 ```c#
-public class AuthHelper
-{
-       public static WebServerClient CreateClient()
-       {
-               var desc = GetAuthServerDescription();
-               var client = new WebServerClient(desc, clientIdentifier: "xyz.apps.googleusercontent.com");
-               client.ClientCredentialApplicator = ClientCredentialApplicator.PostParameter("some_password");
-               return client;
-       }
 
-       public static AuthorizationServerDescription GetAuthServerDescription()
-       {
-               var authServerDescription = new AuthorizationServerDescription();
-               authServerDescription.AuthorizationEndpoint = new Uri(@"https://accounts.google.com/o/oauth2/auth");
-               authServerDescription.TokenEndpoint =  new Uri(@"https://accounts.google.com/o/oauth2/token"); 
-               authServerDescription.ProtocolVersion = ProtocolVersion.V20;
-               return authServerDescription;
-       }
-}
+	public class AuthHelper
+	{
+	       public static WebServerClient CreateClient()
+	       {
+	               var desc = GetAuthServerDescription();
+	               var client = new WebServerClient(desc, clientIdentifier: "xyz.apps.googleusercontent.com");
+	               client.ClientCredentialApplicator = ClientCredentialApplicator.PostParameter("some_password");
+	               return client;
+	       }
+	
+	       public static AuthorizationServerDescription GetAuthServerDescription()
+	       {
+	               var authServerDescription = new AuthorizationServerDescription();
+	               authServerDescription.AuthorizationEndpoint = new Uri(@"https://accounts.google.com/o/oauth2/auth");
+	               authServerDescription.TokenEndpoint =  new Uri(@"https://accounts.google.com/o/oauth2/token"); 
+	               authServerDescription.ProtocolVersion = ProtocolVersion.V20;
+	               return authServerDescription;
+	       }
+	}
+
 ```
 
 The controller shown in Listing 2 illustrates how a WebClient instance can be used in an ASP.NET MVC project. The whole process starts with the OAuth action method which determines if it is being initiated directly by the user or retrieved by the authorization server once the user has granted access to his resources. If the latter is the case, the code parameter which can be exchanged by the web application for the required token, is being called.
@@ -79,7 +81,10 @@ Once the user has informed the authorization server about his decision, the latt
 This token can now be used to access resources of the user which are described by the requested Scope. Therefore, the token must be transferred when the desired resources are requested via HTTP. Usually, the HTTP header Authorization is used for this purpose, as shown in the GetUserInfo method (Listing 4). This header entry consists of two parts separated by spaces: The first part represents the desired authorization schema; the second part contains the credentials, such as username and password, or a token. OAuth2 treats Bearer as the name of the authorization schema – as a matter of fact, the tokens in question are also called bearer tokens.
 
 By definition, OAuth2 tokens are only valid for a short period of time to prevent misuse. They can, however, be refreshed by the client if necessary. Therefore, the WebClient class offers the Refresh method. The date of issuance and the date of expiry of the token are given in its properties.
-Listing 2
+
+_Listing 2_
+
+```c#
 
 public class SecureController : Controller
 {
@@ -134,8 +139,9 @@ public class SecureController : Controller
 			// bool success = client.RefreshAuthorization(auth);
        }
 }
+```
 
-Validating tokens to close security loopholes
+## Validating tokens to close security loopholes ##
 
 As mentioned at the beginning of this article, OAuth2 was created to authorize applications (clients) in order to grant them limited access to the resources of a user. In the example which we have just discussed, the web client has requested access to the profile and to the calendar data of the current user.
 
@@ -152,61 +158,68 @@ The TokenValidator class is to be found in Listing 5. Its ValidateToken method t
 This way of checking tokens complies with Google [4] documentation and correlates with the current work-in-progress version of the future OpenId Connect standard which is based on OAuth2 and is designed for authentication scenarios similar to the one discussed here.
 
 Once the data of the user has been stored in the session, a session cookie may be created. This may, for example, be done using the authentication forms integrated in the ASP.NET processes.
-Listing 3
 
-var google = new GoogleProxy();
-var google = new GoogleProxy();
-var tv = new TokenValidator();
+*Listing 3*
 
-dynamic tokenInfo = google.GetTokenInfo(auth.AccessToken);
-tv.ValidateToken(tokenInfo, expectedAudience: "xyz.apps.googleusercontent.com");
+```c#
+	
+	var google = new GoogleProxy();
+	var google = new GoogleProxy();
+	var tv = new TokenValidator();
+	
+	dynamic tokenInfo = google.GetTokenInfo(auth.AccessToken);
+	tv.ValidateToken(tokenInfo, expectedAudience: "xyz.apps.googleusercontent.com");
+	
+	dynamic userInfo = google.GetUserInfo(auth.AccessToken);
+	
+	Session["user.name"] = userInfo.name;
+	Session["user.birthday"] = userInfo.birthday;
+	Session["user.locale"] = userInfo.locale;
+	Session["user.userid"] = userInfo.id;
+	Session["user.email"] = userInfo.email;
+```
 
-dynamic userInfo = google.GetUserInfo(auth.AccessToken);
+*Listing 4*
 
-Session["user.name"] = userInfo.name;
-Session["user.birthday"] = userInfo.birthday;
-Session["user.locale"] = userInfo.locale;
-Session["user.userid"] = userInfo.id;
-Session["user.email"] = userInfo.email;
+```c#
+	[…]
+	[…]
+	using System.Net.Http;
+	using System.Net.Http.Headers;
+	using DotNetOpenAuth.OAuth2;
+	using Newtonsoft.Json.Linq;
+	[…]
+	
+	public class GoogleProxy
+	{
+	      public dynamic GetUserInfo(string authToken)
+	      {
+				var userInfoUrl = "https://www.googleapis.com/oauth2/v1/userinfo"; 
+				var hc = new HttpClient();
+				hc.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", authToken);
+				var response = hc.GetAsync(userInfoUrl).Result;
+				dynamic userInfo = response.Content.ReadAsAsync().Result;
+				return userInfo;
+	      }
+	      public dynamic GetTokenInfo(string accessToken)
+	      {
+				var verificationUri = 
+					"https://www.googleapis.com/oauth2/v1/tokeninfo?access_token=" 
+					 + accessToken;
+	
+				var hc = new HttpClient();
+	
+				var response = hc.GetAsync(verificationUri).Result;
+				dynamic tokenInfo = response.Content.ReadAsAsync().Result;
+	            return tokenInfo;
+	      }
+	
+	}
+```
 
-Listing 4
+*Listing 5*
 
-[…]
-[…]
-using System.Net.Http;
-using System.Net.Http.Headers;
-using DotNetOpenAuth.OAuth2;
-using Newtonsoft.Json.Linq;
-[…]
-
-public class GoogleProxy
-{
-      public dynamic GetUserInfo(string authToken)
-      {
-			var userInfoUrl = "https://www.googleapis.com/oauth2/v1/userinfo"; 
-			var hc = new HttpClient();
-			hc.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", authToken);
-			var response = hc.GetAsync(userInfoUrl).Result;
-			dynamic userInfo = response.Content.ReadAsAsync().Result;
-			return userInfo;
-      }
-      public dynamic GetTokenInfo(string accessToken)
-      {
-			var verificationUri = 
-				"https://www.googleapis.com/oauth2/v1/tokeninfo?access_token=" 
-				 + accessToken;
-
-			var hc = new HttpClient();
-
-			var response = hc.GetAsync(verificationUri).Result;
-			dynamic tokenInfo = response.Content.ReadAsAsync().Result;
-            return tokenInfo;
-      }
-
-}
-
-Listing 5
-
+```c#
 public class TokenValidator
 public class TokenValidator
 {
@@ -226,7 +239,9 @@ public class TokenValidator
 
            if (!isInt || intExpiresIn
 
-Developing a user-specific authorization server
+```
+
+## Developing a user-specific authorization server ##
 
 The previous sections have described the development of a client compatible with OAuth2. This section elaborates on implementing a user-specific OAuth2-compatible authorization server. Implementing the IAuthorizationServerHost interface which has been provided by DotNetOpenAuth is key for this process. Listing 6 includes an example showing how this task can be managed. To simplify this example, the use of a database has been avoided. Instead, static listings or hard-coded information is used.
 
@@ -243,110 +258,116 @@ To keep the implementation of OAuth2 simple, the use of signatures and codes is 
 The CryptoStore property returns a user-defined implementation of ICryptoStore. The tasks of the latter consist of administering issued access codes and tokens. Similarly, NonceStore returns a user-defined implementation of INonceStore. A NonceStore is responsible for storing single-use passwords, so-called nonces, which are used internally by DotNetOpenAuth. As the store stores nonces which have already been used it can be verified whether a Nonce which has been created anew has already been used. An example of another simple CryptoStore which uses a static list with CryptoKeyStoreEntry instances (Listing 9) for demonstration reasons is to be found in Listing 10. In any case, this CryptoStore must be thread-safe – a prerequisite to avoid problems in unforeseen circumstances. A dummy implementation of INonceStore which is suitable for demonstration purposes is to be found in Listing 11. Instead of checking if the passed Nonce already exists and to save it subsequently, the shown StoreNonce method shows with every call that the passed Nonce has not been used before.
 
 AutomatedAuthorizationCheckResponse throws only a NotImplementedException in the present implementation. The same is true of AutomatedUserAuthorizationCheckResponse. The reason for this is that the two methods are not used in the scenario discussed in this paper. AutomatedAuthorizationCheckResponse is required if the client needs access to the resource server in his own name and not in the name of the user. On the contrary, AutomatedUserAuthorizationCheckResponse is used if the client knows the username and the user's password. This scenario, which, according to the OAuth2 specification requires a lot of trust of the user in the client, will be discussed later on.
-Listing 6
 
-public class AuthServerHostImpl : IAuthorizationServerHost
-{
-    public IClientDescription GetClient(string clientIdentifier)
-    {
-        switch (clientIdentifier)
-        {
+*Listing 6*
 
-            case "RP":
-                var allowedCallback = "https://localhost/RP/Secure4ownAuthSvr/OAuth";
-                return new ClientDescription(
-                             "data!", 
-                             new Uri(allowedCallback), 
-                             ClientType.Confidential);
-        }
+```c#
+	public class AuthServerHostImpl : IAuthorizationServerHost
+	{
+	    public IClientDescription GetClient(string clientIdentifier)
+	    {
+	        switch (clientIdentifier)
+	        {
+	
+	            case "RP":
+	                var allowedCallback = "https://localhost/RP/Secure4ownAuthSvr/OAuth";
+	                return new ClientDescription(
+	                             "data!", 
+	                             new Uri(allowedCallback), 
+	                             ClientType.Confidential);
+	        }
+	
+	        return null;
+	    }
+	
+	    public bool IsAuthorizationValid(IAuthorizationDescription authorization)
+	    {
+	        if (authorization.ClientIdentifier == "RP" 
+	              && authorization.Scope.Count == 1 
+	              && authorization.Scope.First() == "http://localhost/demo" 
+	              && authorization.User == "Max Muster")
+	        {
+	            return true;
+	        }
+	
+	        return false;
+	    }
+	
+	    public AccessTokenResult CreateAccessToken(
+	                 IAccessTokenRequest accessTokenRequestMessage)
+	    {
+	
+	        var token = new AuthorizationServerAccessToken();
+	
+	        token.Lifetime = TimeSpan.FromMinutes(10);
+	
+	        var signCert = LoadCert(Config.STS_CERT);
+	        token.AccessTokenSigningKey = 
+	                 (RSACryptoServiceProvider) signCert.PrivateKey;
+	
+	        var encryptCert = LoadCert(Config.SERVICE_CERT);
+	        token.ResourceServerEncryptionKey = 
+	                 (RSACryptoServiceProvider) encryptCert.PublicKey.Key;
+	
+	        var result = new AccessTokenResult(token);
+	        return result;
+	    }
+	
+	    private static X509Certificate2 LoadCert(string thumbprint)
+	    {
+	        X509Store store = new X509Store(StoreName.My, StoreLocation.LocalMachine);
+	        store.Open(OpenFlags.ReadOnly);
+	        var certs = store.Certificates.Find(
+	                          X509FindType.FindByThumbprint, 
+	                          thumbprint, 
+	                          validOnly: false);
+	
+	        if (certs.Count == 0) throw new Exception("Could not find cert");
+	        var cert = certs[0];
+	        return cert;
+	    }
+	
+	    public DotNetOpenAuth.Messaging.Bindings.ICryptoKeyStore CryptoKeyStore
+	    {
+	        get {
+	            return  new InMemoryCryptoKeyStore();
+	        }
+	    }
+	
+	    public DotNetOpenAuth.Messaging.Bindings.INonceStore NonceStore
+	    {
+	        get { return new DummyNonceStore(); }
+	    }
+	
+	    public AutomatedAuthorizationCheckResponse 
+	             CheckAuthorizeClientCredentialsGrant(
+	                         IAccessTokenRequest accessRequest)
+	    {
+	        throw new NotImplementedException();
+	    }
+	
+	    public AutomatedUserAuthorizationCheckResponse   
+	             CheckAuthorizeResourceOwnerCredentialGrant(
+	                 string userName, string password, 
+	                 IAccessTokenRequest accessRequest)
+	    {
+	        throw new NotImplementedException();
+	    }
+	}
+```
 
-        return null;
-    }
+*Listing 7*
 
-    public bool IsAuthorizationValid(IAuthorizationDescription authorization)
-    {
-        if (authorization.ClientIdentifier == "RP" 
-              && authorization.Scope.Count == 1 
-              && authorization.Scope.First() == "http://localhost/demo" 
-              && authorization.User == "Max Muster")
-        {
-            return true;
-        }
+```c#
+	
+	public static class Config
+	{
+	       public const string STS_CERT = "[…]";
+	       public const string SERVICE_CERT = "[…]";
+	}
+```
 
-        return false;
-    }
-
-    public AccessTokenResult CreateAccessToken(
-                 IAccessTokenRequest accessTokenRequestMessage)
-    {
-
-        var token = new AuthorizationServerAccessToken();
-
-        token.Lifetime = TimeSpan.FromMinutes(10);
-
-        var signCert = LoadCert(Config.STS_CERT);
-        token.AccessTokenSigningKey = 
-                 (RSACryptoServiceProvider) signCert.PrivateKey;
-
-        var encryptCert = LoadCert(Config.SERVICE_CERT);
-        token.ResourceServerEncryptionKey = 
-                 (RSACryptoServiceProvider) encryptCert.PublicKey.Key;
-
-        var result = new AccessTokenResult(token);
-        return result;
-    }
-
-    private static X509Certificate2 LoadCert(string thumbprint)
-    {
-        X509Store store = new X509Store(StoreName.My, StoreLocation.LocalMachine);
-        store.Open(OpenFlags.ReadOnly);
-        var certs = store.Certificates.Find(
-                          X509FindType.FindByThumbprint, 
-                          thumbprint, 
-                          validOnly: false);
-
-        if (certs.Count == 0) throw new Exception("Could not find cert");
-        var cert = certs[0];
-        return cert;
-    }
-
-    public DotNetOpenAuth.Messaging.Bindings.ICryptoKeyStore CryptoKeyStore
-    {
-        get {
-            return  new InMemoryCryptoKeyStore();
-        }
-    }
-
-    public DotNetOpenAuth.Messaging.Bindings.INonceStore NonceStore
-    {
-        get { return new DummyNonceStore(); }
-    }
-
-    public AutomatedAuthorizationCheckResponse 
-             CheckAuthorizeClientCredentialsGrant(
-                         IAccessTokenRequest accessRequest)
-    {
-        throw new NotImplementedException();
-    }
-
-    public AutomatedUserAuthorizationCheckResponse   
-             CheckAuthorizeResourceOwnerCredentialGrant(
-                 string userName, string password, 
-                 IAccessTokenRequest accessRequest)
-    {
-        throw new NotImplementedException();
-    }
-}
-
-Listing 7
-
-public static class Config
-{
-       public const string STS_CERT = "[…]";
-       public const string SERVICE_CERT = "[…]";
-}
-
-Generating and setting up certificates
+## Generating and setting up certificates ##
 
 Listing 8 includes commands which create the certificates necessary for testing and development scenarios. This is done by administrators in the Visual Studio prompt. In chronological order and with the makecert tool these commands create a CA_DNOA_DEMO root certificate, a revocation list for the root certificate and two certificates which are signed by the root certificate: DNOA_STS is created for signatures by the authorization server; DNOA_Service is designed for decoding the resource server. Subsequently, the generated certificates and the respective private keys are converted into pfx files which can be imported to the Windows Certificate Store.
 
@@ -355,179 +376,197 @@ To set up the certificates, the Management Console must be started (Start | Run 
 The root certificate is to be provided under trusted root certificates. The same procedure is applied to the revocation list with the ending crl. For this file to be selected, the given filter is to be changed to *.crl. In this way the pfx files (not the cer files) of the two remaining certificates are stored in the Personal folder. The filter must therefore also be modified.
 
 Moreover, it must be ensured that IIS as well as the current user have access to the files where the Certificate Store stores the private certificates.
-Listing 8
 
-makecert -n "CN=CA_DNOA_DEMO" -pe -r -sv ca_dnoa_demo.pvk ca_dnoa_demo.cer
+*Listing 8*
 
-makecert -crl -n "CN=DA_DNOA_DEMO" -r -sv ca_dnoa_demo.pvk ca_dnoa.crl
+	makecert -n "CN=CA_DNOA_DEMO" -pe -r -sv ca_dnoa_demo.pvk ca_dnoa_demo.cer
+	makecert -crl -n "CN=DA_DNOA_DEMO" -r -sv ca_dnoa_demo.pvk ca_dnoa.crl
+	makecert -iv ca_dnoa_demo.pvk -n "CN=DNOA_STS" -ic ca_dnoa_demo.cer -sv dnoa_sts.pvk dnoa_sts.cer -sky exchange -pe -a sha1
+	makecert -iv ca_dnoa_demo.pvk -n "CN=DNOA_Service" -ic ca_dnoa_demo.cer -sv dnoa_service.pvk dnoa_service.cer -sky exchange -pe -a sha1
+	pvk2pfx -pvk dnoa_sts.pvk -spc dnoa_sts.cer -pfx dnoa_sts.pfx -po P@ssw0rd
+	pvk2pfx -pvk dnoa_service.pvk -spc dnoa_service.cer -pfx dnoa_service.pfx -po P@ssw0rd
 
-makecert -iv ca_dnoa_demo.pvk -n "CN=DNOA_STS" -ic ca_dnoa_demo.cer -sv dnoa_sts.pvk dnoa_sts.cer -sky exchange -pe -a sha1
+*Listing 9*
 
-makecert -iv ca_dnoa_demo.pvk -n "CN=DNOA_Service" -ic ca_dnoa_demo.cer -sv dnoa_service.pvk dnoa_service.cer -sky exchange -pe -a sha1
-
-pvk2pfx -pvk dnoa_sts.pvk -spc dnoa_sts.cer -pfx dnoa_sts.pfx -po P@ssw0rd
-
-pvk2pfx -pvk dnoa_service.pvk -spc dnoa_service.cer -pfx dnoa_service.pfx -po P@ssw0rd
-
-Listing 9
-
-public class CryptoKeyStoreEntry
-{
-       public string Bucket { get; set; }
-       public string Handle { get; set; }
-       public CryptoKey Key { get; set; }
-}
-
-Listing 10
-
-public class InMemoryCryptoKeyStore: ICryptoKeyStore {
-
-	private static List keys = new List();
-
-	[MethodImpl(MethodImplOptions.Synchronized)]
-	public CryptoKey GetKey(string bucket, string handle)
+```c#
+	
+	public class CryptoKeyStoreEntry
 	{
-		return keys.Where(k => k.Bucket == bucket && k.Handle == handle)
-								.Select(k => k.Key)
-								.FirstOrDefault();
+		public string Bucket { get; set; }
+	    public string Handle { get; set; }
+	    public CryptoKey Key { get; set; }
 	}
+```
 
-	[MethodImpl(MethodImplOptions.Synchronized)]
-	public IEnumerable<KeyValuePair> GetKeys(string bucket)
+*Listing 10*
+
+```c#
+	public class InMemoryCryptoKeyStore: ICryptoKeyStore {
+	
+		private static List keys = new List();
+	
+		[MethodImpl(MethodImplOptions.Synchronized)]
+		public CryptoKey GetKey(string bucket, string handle)
+		{
+			return keys.Where(k => k.Bucket == bucket && k.Handle == handle)
+									.Select(k => k.Key)
+									.FirstOrDefault();
+		}
+	
+		[MethodImpl(MethodImplOptions.Synchronized)]
+		public IEnumerable<KeyValuePair> GetKeys(string bucket)
+		{
+			return keys.Where(k => k.Bucket == bucket)
+								   .OrderByDescending(k => k.Key.ExpiresUtc)
+								   .Select(k => new KeyValuePair(k.Handle, k.Key));
+		}
+	
+		[MethodImpl(MethodImplOptions.Synchronized)]
+		public void RemoveKey(string bucket, string handle)
+		{
+			keys.RemoveAll(k => k.Bucket == bucket && k.Handle == handle);
+		}
+	
+		[MethodImpl(MethodImplOptions.Synchronized)]
+		public void StoreKey(string bucket, string handle, CryptoKey key)
+		{
+			var entry = new CryptoKeyStoreEntry();
+			entry.Bucket = bucket;
+			entry.Handle = handle;
+			entry.Key = key;
+			keys.Add(entry);
+		}
+	}
+```
+
+*Listing 11*
+
+```c#
+	class DummyNonceStore : INonceStore
 	{
-		return keys.Where(k => k.Bucket == bucket)
-							   .OrderByDescending(k => k.Key.ExpiresUtc)
-							   .Select(k => new KeyValuePair(k.Handle, k.Key));
+	       public bool StoreNonce(string context, string nonce, DateTime timestampUtc)
+	       {
+	               return true;
+	       }
 	}
-
-	[MethodImpl(MethodImplOptions.Synchronized)]
-	public void RemoveKey(string bucket, string handle)
-	{
-		keys.RemoveAll(k => k.Bucket == bucket && k.Handle == handle);
-	}
-
-	[MethodImpl(MethodImplOptions.Synchronized)]
-	public void StoreKey(string bucket, string handle, CryptoKey key)
-	{
-		var entry = new CryptoKeyStoreEntry();
-		entry.Bucket = bucket;
-		entry.Handle = handle;
-		entry.Key = key;
-		keys.Add(entry);
-	}
-}
-
-Listing 11
-
-class DummyNonceStore : INonceStore
-{
-       public bool StoreNonce(string context, string nonce, DateTime timestampUtc)
-       {
-               return true;
-       }
-}
+```
 
 If the developer has completed implementation of the IAuthorizationServerHost interface, he can start implementing the MVC controller for the authorization server. An example of this is given in Listing 12. The OAuth2 flow starts with the Auth action method. The client refers the user to this method. Using an AuthorizationServer instance, to which the discussed implementation of IAuthorizationServerHost is passed, the client's OAuth2 request is identified. This is done using the ReadAuthorizationRequest method. The current request object describing the underlying HTTP request and which, among others, grants access to the URL parameters conforming to OAuth2 which were transferred by the client is transferred. The result of this method is an object describing the OAuth2 request. This object is stored in the current session to be used later on. Subsequently, the action method in question transfers to a view. This view aims at requesting the user to enter his username and password and asks for the confirmation of the client's authorization request.
 
 If this has been completed, the overloading which has been annotated using HttpPost is initiated by Auth. It verifies username and password. To simplify this example, the user data storage is also hard-coded. A production-ready implementation would rather check against a database. To avoid timing attacks, DotNetOpenAuth offers the MessagingUtilities.EqualsConstantTime method which may be used instead of the comparison operator (==) when comparing passwords. Both of these pieces of information are to be found in the LoginModel (Listing 13) which has been passed. If they fit together, they are retrieved by the OAuth request which was previously stored in the session and a new AuthorizationServer instance is created, based on the developed IAuthorizationServerHost implementation. Consequently, the action method discussed approves the authorization request with PrepareApproveAuthorizationRequest. For this it transfers the OAuth2 request, the username and the Scope. Moreover, it transfers the result of this method into an ActionResult using AsActionResult, which is returned and subsequently makes ASP.NET MVC transfer the user to the web client. During this process, an authorization code is transferred, as discussed above, which the client may exchange for the desired token. For this to happen the Token action method is called, whereby the authorization code is expected as URL parameter by the AuthorizationServer instance. Similarly, the RejectAuthorizationRequest method could be used to reject the authorization request.
-Listing 12
 
-public class OAuthController : Controller
-{
-       public ActionResult Auth()
-       {
-               var authSvr = new AuthorizationServer(new AuthServerHostImpl());
-               var request = authSvr.ReadAuthorizationRequest(Request);
-               Session["request"] = request;
-               return View();
-       }
+*Listing 12*
 
-       [HttpPost]
-       public ActionResult Auth(LoginModel loginData)
-       {
-               var authSvrHostImpl = new AuthServerHostImpl();
-               var ok = (loginData.Username == "Max Muster" && loginData.Password == "test123");
-               if (ok)
-               {
-                      var request = Session["request"] as EndUserAuthorizationRequest;
-                      var authSvr = new AuthorizationServer(authSvrHostImpl);
-                      var approval = authSvr.PrepareApproveAuthorizationRequest(request, loginData.UserName, new[] { "http://localhost/demo" });
+```c#
+	
+	public class OAuthController : Controller
+	{
+	       public ActionResult Auth()
+	       {
+	               var authSvr = new AuthorizationServer(new AuthServerHostImpl());
+	               var request = authSvr.ReadAuthorizationRequest(Request);
+	               Session["request"] = request;
+	               return View();
+	       }
+	
+	       [HttpPost]
+	       public ActionResult Auth(LoginModel loginData)
+	       {
+	               var authSvrHostImpl = new AuthServerHostImpl();
+	               var ok = (loginData.Username == "Max Muster" && loginData.Password == "test123");
+	               if (ok)
+	               {
+	                      var request = Session["request"] as EndUserAuthorizationRequest;
+	                      var authSvr = new AuthorizationServer(authSvrHostImpl);
+	                      var approval = authSvr.PrepareApproveAuthorizationRequest(request, loginData.UserName, new[] { "http://localhost/demo" });
+	
+	                      return authSvr
+	                               .Channel
+	                               .PrepareResponse(approval)
+	                               .AsActionResult();
+	               }
+	
+	               ViewBag.Message = "Wrong username or password!";
+	               return View();
+	       }
+	
+	       public ActionResult Token()
+	       {
+	               var authSvr = new AuthorizationServer(new AuthServerHostImpl());
+	               var response = authSvr.HandleTokenRequest(Request);
+	               return response.AsActionResult();
+	       }
+	}
+```
 
-                      return authSvr
-                               .Channel
-                               .PrepareResponse(approval)
-                               .AsActionResult();
-               }
+*Listing 13*
 
-               ViewBag.Message = "Wrong username or password!";
-               return View();
-       }
+```c#
 
-       public ActionResult Token()
-       {
-               var authSvr = new AuthorizationServer(new AuthServerHostImpl());
-               var response = authSvr.HandleTokenRequest(Request);
-               return response.AsActionResult();
-       }
-}
+	public class LoginModel
+	{
+		public string Username { get; set; }
+		public string Password { get; set; }
+	}
 
-Listing 13
+```
 
-public class LoginModel
-{
-       public string Username { get; set; }
-       public string Password { get; set; }
-}
-
-Accessing the authorization server and the resource server via the client
+## Accessing the authorization server and the resource server via the client ##
 
 Implementing the client in order to have access to the user-defined authorization server is similar to implementing the client for the Google scenario (see Listing 1 and Listing 2). It goes without saying that the URLs would have to be changed and the identifier http://localhost/demo would have to be used as Scope. Listing 14 demonstrates the adapted implementation of the callback method OAuthCallback. Again, the ProcessUserAuthorization method is responsible for requesting the token by presenting the authorization code. Subsequently, the token is used for access to the resource server.
 
 To show how this token can also be used for the authentication of the user, the discussed method asks for more information about the token using the token and then validates this information in accordance with the requirements of the current OpenId Connect [3] version and using a TokenValidator (Listing 7). The information about the token is obtained from the authorization server, here acting as the resource server.
 
 The implementation of this action method – initiated with this call – is to be found in Listing 15. The action method creates an instance of the ResourceServer class which is based on a StandardAccessTokenAnalyzer. The latter knows the keys which may be used for checking the signature and decoding the token. By calling GetAccessToken, the action method reveals the decoded version of the transferred token. GetAccessToken receives the current ASP.NET request object and the expected Scope. If this scope is not to be found in the token, it throws an exception. The same happens when there are problems with checking the signature or decoding. Once the action method has received the token in this way, it returns information from the token. The audience property, saying for whom the token was issued, is important for validation by the client.
-Listing 14
 
-private ActionResult OAuthCallback()
-{
-       var auth = client.ProcessUserAuthorization(this.Request);
-       var hc = new HttpClient();
-       hc.DefaultRequestHeaders.Authorization = 
-                 new AuthenticationHeaderValue("Bearer", auth.AccessToken);
-       var tokenInfoUrl = "http://localhost/sts/oauth/TokenInfo";
-       dynamic tokenInfo = 
-              hc.GetAsync(tokenInfoUrl).Result.Content.ReadAsAsync().Result;
+*Listing 14*
 
-       var tv = new TokenValidator();
-       tv.ValidateToken(tokenInfo, expectedAudience: "RP");
+```c#
 
-       string info = tokenInfo.user + ", " + tokenInfo.audience;            
+	private ActionResult OAuthCallback()
+	{
+		var auth = client.ProcessUserAuthorization(this.Request);
+		var hc = new HttpClient();
+		hc.DefaultRequestHeaders.Authorization = 
+		         new AuthenticationHeaderValue("Bearer", auth.AccessToken);
+		var tokenInfoUrl = "http://localhost/sts/oauth/TokenInfo";
+		dynamic tokenInfo = 
+		      hc.GetAsync(tokenInfoUrl).Result.Content.ReadAsAsync().Result;
+		
+		var tv = new TokenValidator();
+		tv.ValidateToken(tokenInfo, expectedAudience: "RP");
+		
+		string info = tokenInfo.user + ", " + tokenInfo.audience;            
+		
+		return Content(info);
+	}
+```
 
-       return Content(info);
-}
+*Listing 15*
 
-Listing 15
+```c#
 
-public ActionResult TokenInfo()
-{
-       var signCert = LoadCert(Config.STS_CERT);
-       var encryptCert = LoadCert(Config.SERVICE_CERT);
+	public ActionResult TokenInfo()
+	{
+	   var signCert = LoadCert(Config.STS_CERT);
+	   var encryptCert = LoadCert(Config.SERVICE_CERT);
+	
+	   var analyzer = new StandardAccessTokenAnalyzer(
+	                   (RSACryptoServiceProvider)signCert.PublicKey.Key,
+	                       (RSACryptoServiceProvider)encryptCert.PrivateKey);
+	
+	   var resourceServer = new ResourceServer(analyzer);
+	
+	   var token = resourceServer.GetAccessToken(
+	                      Request, new[] { "http://localhost/demo"});
+	
+	   return Json(
+	       new { audience=token.ClientIdentifier, user=token.User }, 
+	       JsonRequestBehavior.AllowGet);
+	}
+```
 
-       var analyzer = new StandardAccessTokenAnalyzer(
-                       (RSACryptoServiceProvider)signCert.PublicKey.Key,
-                           (RSACryptoServiceProvider)encryptCert.PrivateKey);
-
-       var resourceServer = new ResourceServer(analyzer);
-
-       var token = resourceServer.GetAccessToken(
-                          Request, new[] { "http://localhost/demo"});
-
-       return Json(
-           new { audience=token.ClientIdentifier, user=token.User }, 
-           JsonRequestBehavior.AllowGet);
-}
-
-OAuth2 for accessing services via traditional clients
+## OAuth2 for accessing services via traditional clients ##
 
 Up to now, only web clients have been used in the examples given. However, OAuth2 can also be used to authorize a traditional client to access a service in the name of the user. If it is not possible for the user to inform the client about his password for this purpose, the client is forced to follow the flow described in the previous sections in a browser window which he hosts himself. In this case, the value urn:ietf:wg:oauth:2.0:oob is used as a callback URL, which makes the authorization server display the authorization code instead of the redirection in the browser window. There, the client can pick up the code to exchange it for the desired token as discussed above. The examples which are shown in the download version of DotNetOpenAuth include a WPF project demonstrating this variation.
 
@@ -536,104 +575,109 @@ Nevertheless, OAuth2 also supports scenarios in which the user tells the client 
 In order to enable this operation, the method for implementing IAuthorizationServerHost used by the authorization server (AutomatedUserAuthorizationCheckResponse) must be implemented (Listing 16). The task of this method is to check whether the mentioned user with the given password actually exists, and, if so, if he is allowed to delegate the requested right (Scope) to a client.
 
 The result of type AutomatedUserAuthorizationCheckResponse contains the IAccessTokenRequest that DotNetOpenAuth has passed to the method, a Boolean indicating whether the user is allowed to delegate the requested right as well as a canonical username, which represents the official username of the given user. Differentiation can be made between this canonical username and the transferred username in terms of capitalization in particular.
-Listing 16
 
-public AutomatedUserAuthorizationCheckResponse  
-       CheckAuthorizeResourceOwnerCredentialGrant(
-                     string userName, string password, 
-                     IAccessTokenRequest accessRequest)
-{
+*Listing 16*
 
-        if (userName != "Max Muster" || password != "test123")
-        {
-            return new AutomatedUserAuthorizationCheckResponse(
-                                        accessRequest: accessRequest, 
-                                        approved: false, 
-                                        canonicalUserName: null);
-        }
+```c#
 
-        if (accessRequest.Scope.Count != 1 
-              || accessRequest.Scope.First() != "http://localhost/demo")
-        {
-            return new AutomatedUserAuthorizationCheckResponse(
-                                        accessRequest: accessRequest,
-                                        approved: false,
-                                        canonicalUserName: null);
-        }
-
-        return new AutomatedUserAuthorizationCheckResponse(
-                                        accessRequest: accessRequest,
-                                        approved: true,
-                                        canonicalUserName: userName);
-    }
-}
+	public AutomatedUserAuthorizationCheckResponse CheckAuthorizeResourceOwnerCredentialGrant(string userName, string password, IAccessTokenRequest accessRequest)
+	{
+	
+	    if (userName != "Max Muster" || password != "test123")
+	    {
+	        return new AutomatedUserAuthorizationCheckResponse(
+	                                    accessRequest: accessRequest, 
+	                                    approved: false, 
+	                                    canonicalUserName: null);
+	    }
+	
+	    if (accessRequest.Scope.Count != 1 
+	          || accessRequest.Scope.First() != "http://localhost/demo")
+	    {
+	        return new AutomatedUserAuthorizationCheckResponse(
+	                                    accessRequest: accessRequest,
+	                                    approved: false,
+	                                    canonicalUserName: null);
+	    }
+	
+	    return new AutomatedUserAuthorizationCheckResponse(
+	                                    accessRequest: accessRequest,
+	                                    approved: true,
+	                                    canonicalUserName: userName);
+	}
+```
 
 To obtain the desired token, the client uses the UserAgentClient class which is very similar to the WebClient class used by the web client (Listing 17). It is also based on an AuthorizationServerDescription which, among others, provides information about the endpoints of the authorization server. With ExchangeUserCredentialForToken the client can exchange the username and the password of the user for the desired token.
-Listing 17
 
-private static IAuthorizationState GetAccessTokenFromOwnAuthSvr()
-{
-       var server = new AuthorizationServerDescription();
-       server.TokenEndpoint = new Uri("https://localhost/STS/OAuth/Token");
-       server.ProtocolVersion = DotNetOpenAuth.OAuth2.ProtocolVersion.V20;
+*Listing 17*
 
-       var client = new UserAgentClient(server, clientIdentifier: "RP");
+```c#
 
-       client.ClientCredentialApplicator = 
-                    ClientCredentialApplicator.PostParameter("data!");
-
-       var token = client.ExchangeUserCredentialForToken(
-                     "Max Muster", "test123", new[] { "http://localhost/demo"});
-
-       return token;
-}
+	private static IAuthorizationState GetAccessTokenFromOwnAuthSvr()
+	{
+	   var server = new AuthorizationServerDescription();
+	   server.TokenEndpoint = new Uri("https://localhost/STS/OAuth/Token");
+	   server.ProtocolVersion = DotNetOpenAuth.OAuth2.ProtocolVersion.V20;
+	
+	   var client = new UserAgentClient(server, clientIdentifier: "RP");
+	
+	   client.ClientCredentialApplicator = 
+	                ClientCredentialApplicator.PostParameter("data!");
+	
+	   var token = client.ExchangeUserCredentialForToken(
+	                 "Max Muster", "test123", new[] { "http://localhost/demo"});
+	
+	   return token;
+	}
+```
 
 Once the client has obtained the token, he can use it to access services as usual (Listing 18). An example of such a service method which of course also has to check the transferred token is to be found in Listing 19. The OAuth2 attribute is used to verify the token, the implementation of which is described in Listing 20. This attribute acts as an authorization filter and takes over no, one, or more identifiers via the provided constructors which are expected in the scope of the transferred token. The transferred token is identified via the OnAuthorization method using the GetAccessToken method offered by the ResourceServer class and is decoded during this process. Moreover, the signature and the defined Scope are checked. If these actions fail, an exception is initiated and the processing of the request is cancelled. To avoid the need to perform these checks for every call, a session cookie or a respective session entry could be created if the action has been successful. This can be done easily using, for example, the membership provider of ASP.NET.
-Listing 18
 
-var token = GetAccessTokenFromOwnAuthSvr();
-HttpWebRequest request = (HttpWebRequest)WebRequest.Create("http://localhost/RP/api/demo");
-request.Headers.Add("Authorization", "Bearer " + token.AccessToken);
-var response = request.GetResponse();
-var msg = new StreamReader(response.GetResponseStream()).ReadToEnd();
-Console.WriteLine(msg);
+*Listing 18*
 
-Listing 19
+	var token = GetAccessTokenFromOwnAuthSvr();
+	HttpWebRequest request = (HttpWebRequest)WebRequest.Create("http://localhost/RP/api/demo");
+	request.Headers.Add("Authorization", "Bearer " + token.AccessToken);
+	var response = request.GetResponse();
+	var msg = new StreamReader(response.GetResponseStream()).ReadToEnd();
+	Console.WriteLine(msg);
 
-[OAuth2("http://localhost/demo")]
-public string Demo()
-{
-       return "Hello World";
-}
+*Listing 19*
 
-Listing 20
+	[OAuth2("http://localhost/demo")]
+	public string Demo()
+	{
+	       return "Hello World";
+	}
 
-public class OAuth2Attribute: FilterAttribute, IAuthorizationFilter
-{
-   String[] scopes = new String[0];
+*Listing 20*
 
-       public OAuth2Attribute() { }
-       public OAuth2Attribute(String scope) { scopes = new String[] { scope }; }
-       public OAuth2Attribute(String[] scopes) { this.scopes = scopes; }
+	public class OAuth2Attribute: FilterAttribute, IAuthorizationFilter
+	{
+	   String[] scopes = new String[0];
+	
+	       public OAuth2Attribute() { }
+	       public OAuth2Attribute(String scope) { scopes = new String[] { scope }; }
+	       public OAuth2Attribute(String[] scopes) { this.scopes = scopes; }
+	
+	       public void OnAuthorization(AuthorizationContext filterContext)
+	
+	               var signCert = AuthHelper.LoadCert(Config.STS_CERT);
+	               var encryptCert = AuthHelper.LoadCert(Config.SERVICE_CERT);
+	
+	               var analyzer = new StandardAccessTokenAnalyzer(
+	                              (RSACryptoServiceProvider)signCert.PublicKey.Key,
+	                              (RSACryptoServiceProvider)encryptCert.PrivateKey);
+	
+	               var resourceServer = new ResourceServer(analyzer);
+	
+	               var token = 
+	                    resourceServer.GetAccessToken(
+	                          filterContext.HttpContext.Request, scopes);
+	       }
+	}
 
-       public void OnAuthorization(AuthorizationContext filterContext)
-
-               var signCert = AuthHelper.LoadCert(Config.STS_CERT);
-               var encryptCert = AuthHelper.LoadCert(Config.SERVICE_CERT);
-
-               var analyzer = new StandardAccessTokenAnalyzer(
-                              (RSACryptoServiceProvider)signCert.PublicKey.Key,
-                              (RSACryptoServiceProvider)encryptCert.PrivateKey);
-
-               var resourceServer = new ResourceServer(analyzer);
-
-               var token = 
-                    resourceServer.GetAccessToken(
-                          filterContext.HttpContext.Request, scopes);
-       }
-}
-
-OAuth vs. OAuth2
+## OAuth vs. OAuth2 ##
 
 Although OAuth2 is nowadays already supported by large players such as Google or Facebook, and is the first choice for new developments, there are still platforms using the initial version of OAuth. DotNetOpenAuth also offers support for the latter. The respective object model is very similar to OAuth2's object model, but, understandably, it tends to use the vocabulary used by the initial OAuth specification. Examples of this are given in the download package of DotNetOpenAuth.
 Summary
