@@ -1,4 +1,3 @@
-***
 ### Thank you for your interest in DotNetOpenAuth
 _Useful Links_
 * **[Download DotNetOpenAuth with NuGet](https://nuget.org/packages/DotNetOpenAuth)**
