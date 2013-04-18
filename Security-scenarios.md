@@ -1,7 +1,7 @@
 # Security scenarios with ASP.NET MVC, ASP.NET Web API, OAuth2 and DotNetOpenAuth
 
-#### About the Author:
-This article has been contributed by Manfred Steyer. Manfred is Head of the part-time Degree Programme in Software Engineering Leadership of the Information Technologies and Business Informatics Degree Programme at CAMPUS 02, University of Applied Sciences in Graz and a freelance trainer and consultant at www.IT-Visions.de. He offers in-house trainings regarding ASP.NET MVC and ASP.NET Web API and speaks regularly at conferences about Software Development with .NET. In his current book which he is writing for Microsoft Press in Germany he describes the use of ASP.NET MVC for the development of modern web applications.
+> #### About the Author:
+> This article has been contributed by Manfred Steyer. Manfred is Head of the part-time Degree Programme in Software Engineering Leadership of the Information Technologies and Business Informatics Degree Programme at CAMPUS 02, University of Applied Sciences in Graz and a freelance trainer and consultant at www.IT-Visions.de. He offers in-house trainings regarding ASP.NET MVC and ASP.NET Web API and speaks regularly at conferences about Software Development with .NET. In his current book which he is writing for Microsoft Press in Germany he describes the use of ASP.NET MVC for the development of modern web applications.
 
 Nowadays, web users have to contend with numerous user accounts, resulting in the users' desire to access the web services of their choice via one account or a limited number of accounts. Moreover, users are increasingly looking to pass on parts of their access rights to third parties without revealing their passwords. Social networks which offer to search the user's address book for potential contacts who are also signed up to that particular social network are a good example of this.
 
