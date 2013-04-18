@@ -3,7 +3,6 @@
 * [[Configuration]]
 
 *OpenID*
-* [[Technical Overview]]
 * [[Creating an OpenID Relying Party (programatically)]]
 * [[Creating an OpenID Relying Party (ASP.NET Controls)]]
 * [[Logging and Debugging]]
