@@ -1,12 +1,3 @@
-## Documentation
-_Note: We are in the process of moving existing documentation over to GitHub._
-
-### Guidance
-* [[Configuration]]
-
-### API Documentation
-* [API documentation](http://docs.dotnetopenauth.net/master/) automatically generated from latest source
-
 ## Basic authentication
 
 Relying Parties can be written using the ASP.NET web controls (easier) or programmatically (offering greater UI and functional flexibility).
