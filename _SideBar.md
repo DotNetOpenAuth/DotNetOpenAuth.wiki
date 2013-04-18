@@ -1,6 +1,7 @@
 *Introduction*
 * [[Security Scenarios]]
 * [[Configuration]]
+* [[Roadmap]]
 
 *OpenID*
 * [[Creating an OpenID Relying Party (programatically)]]
