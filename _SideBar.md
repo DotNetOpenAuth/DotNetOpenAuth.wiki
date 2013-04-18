@@ -12,5 +12,6 @@
 *API Documentation*
 * [[Online Documents]]
 
-*Want help?*
-* [Contributing Guide](Contributing)
+*Help?*
+* [[Community]]
+* [[Contributing Guide]]
