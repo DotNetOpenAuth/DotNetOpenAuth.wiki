@@ -95,7 +95,6 @@ Having wired up all these events, the tag for the control itself looks something
         OnClientAssertionReceived="onauthenticated(sender)"
         OnUnconfirmedPositiveAssertion="OpenIdAjaxTextBox1_UnconfirmedPositiveAssertion" />
 ```
-Live demo Documentation
 
 Pros: Slick AJAX behavior makes it very easy for users familiar with OpenID to login.
 
