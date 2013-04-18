@@ -2,7 +2,7 @@
 _Note: We are in the process of moving existing documentation over to GitHub._
 
 ### Guidance
-* [Configuration](wiki/Configuration)
+* [[Configuration]]
 
 ### API Documentation
 * [API documentation](http://docs.dotnetopenauth.net/master/) automatically generated from latest source
