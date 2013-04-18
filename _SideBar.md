@@ -2,7 +2,7 @@
 * [[Security Scenarios]]
 
 *Configuration*
-* [[Configuring DotNetOpenAuth]]
+* [Configuring DotNetOpenAuth](Configuration)
 
 *OpenID*
 * [[Technical Overview]]
