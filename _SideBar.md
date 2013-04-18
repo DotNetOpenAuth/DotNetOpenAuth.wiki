@@ -1,5 +1,5 @@
 *Introduction*
-* [Security Scenarios](SecurityScenarios)
+* [Security Scenarios](./SecurityScenarios)
 
 *Configuration*
 * [Configuring DotNetOpenAuth](Configuration)
