@@ -4,6 +4,7 @@ Below you can find code snippets whether your using ASP.NET web forms or ASP.NET
 
 If you're using ASP.NET web forms and just want to wire up the control yourself for maximum flexibility, there is an easy API for handling the OpenID authentication in your code behind or MVC controller. The layout is totally up to you, but the code-behind example that will follow will assume these controls exist:
 
+```
 <asp:Label ID="Label1" runat="server" Text="OpenID Login" />
 <asp:TextBox ID="openIdBox" runat="server" />
 <asp:Button ID="loginButton" runat="server" Text="Login" OnClick="loginButton_Click" />
@@ -14,16 +15,20 @@ If you're using ASP.NET web forms and just want to wire up the control yourself 
         Visible="False" />
 <asp:Label ID="loginCanceledLabel" runat="server" EnableViewState="False" Text="Login canceled"
         Visible="False" />
+```
 
 First we can implement the custom validator that helps ensure the user typed in a meaningful form of an identifier:
 
+```c#
 protected void openidValidator_ServerValidate(object source, ServerValidateEventArgs args) {
         // This catches common typos that result in an invalid OpenID Identifier.
         args.IsValid = Identifier.IsValid(args.Value);
 }
+```
 
 Now we need to handle the Login button and cause the OpenID login to redirect the user to their Provider to complete authentication:
 
+```c#
 protected void loginButton_Click(object sender, EventArgs e) {
         if (!this.Page.IsValid) {
                 return; // don't login if custom validation failed.
@@ -52,9 +57,11 @@ protected void loginButton_Click(object sender, EventArgs e) {
                 this.openidValidator.IsValid = false;
         }
 }
+```
 
 Finally, when the redirect is complete the user will return to this same login page. So in its Load event handler you need to sniff the request for a completed OpenID login message:
 
+```c#
 protected void Page_Load(object sender, EventArgs e) {
         openIdBox.Focus();
 
@@ -84,6 +91,7 @@ protected void Page_Load(object sender, EventArgs e) {
                 }
         }
 }
+```
 
 ## MVC
 
@@ -93,6 +101,7 @@ The LogOn method without any parameters is the action that will be invoked when 
 
 After the user has entered an OpenID url and clicks Logon in the view, the user is directed to the LogOn(String loginIdentifier) method which creates the actual logon request.
 
+```c#
 using DotNetOpenAuth.Messaging;
 
 public ActionResult LogOn()
@@ -148,3 +157,4 @@ public ActionResult LogOn(string loginIdentifier)
         return request.RedirectingResponse.AsActionResult();
     }
 }
+```
