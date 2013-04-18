@@ -15,4 +15,4 @@
 
 *Help?*
 * [[Community]]
-* [[Contributing Guide]]
+* [[Contributing]]
