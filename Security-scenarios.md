@@ -35,7 +35,7 @@ The following sections demonstrate how the scenario which has been discussed abo
 
 ### Authentication and authorization via Google
 
-To keep it simple, the first example described below is based on an authorization server and a resource server which already exist. For these two roles, services provided by Google are used. To enable this, the developer must register the application in the Google API Console in code.google.com/apis/console and create access possibilities for every client (see Fig. 1).
+To keep it simple, the first example described below is based on an authorization server and a resource server which already exist. For these two roles, services provided by Google are used. To enable this, the developer must register the application in the Google API Console in http://code.google.com/apis/console and create access possibilities for every client (see Fig. 1).
 
 _Fig. 1: Registration of an application and a client in the Google API Console_
 ![Registration of an application and a client in the Google API Console](https://raw.github.com/wiki/DotNetOpenAuth/DotNetOpenAuth/images/OAuth2_GoogleApiConsole_011.png)
