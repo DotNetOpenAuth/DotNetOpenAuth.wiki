@@ -1,7 +1,8 @@
 There are two ways to send a Simple Registration request for attributes from your OpenID relying party site to the OpenID Provider in order to obtain user attributes during authentication.
 
 Note that obtaining user attributes without actually authenticating the user (effectively: tell me about the user without telling me who the user is) is supported as well in this library per the OpenID spec, but it's not supported by any public Provider out there that I know of.
-ASP.NET controls
+
+#### ASP.NET controls
 
 The OpenIdTextBox and OpenIdLogin ASP.NET controls that ship with DotNetOpenAuth include properties that automatically add a Simple Registration extension to the authentication request.
 
