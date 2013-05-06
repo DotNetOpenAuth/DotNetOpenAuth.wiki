@@ -1,4 +1,4 @@
-Below you can find code snippets whether your using ASP.NET web forms or ASP.NET MVC.
+Below you can find code snippets whether you're using ASP.NET web forms or ASP.NET MVC.
 
 ## Web forms
 
