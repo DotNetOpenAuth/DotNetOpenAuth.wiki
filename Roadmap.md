@@ -1,6 +1,3 @@
-## v4.2
-The v4.2 release is right around the corner. It will finally stabilize on the OAuth 2 API and take the "preview" tag off the NuGet packages.  We've branched off v4.2 branch from master to see this to completion.
-
 # v5.0
 
 v5.0 planning is beginning. As the plans are now, here are the highlights:
