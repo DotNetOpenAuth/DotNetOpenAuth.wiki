@@ -44,7 +44,7 @@ private void Application_Start(object sender, EventArgs e) {
 ```xml
 <configuration>
 	<configSections>
-		<section name="log4net" type="log4net.Config.Log4NetConfigurationSectionHandler" requirePermission="false" />
+		<section name="log4net" type="log4net.Config.Log4NetConfigurationSectionHandler, log4net" requirePermission="false" />
 	</configSections>
 
 	<!-- log4net is a 3rd party (free) logger library that dotnetopenid will use if present but does not require. -->
