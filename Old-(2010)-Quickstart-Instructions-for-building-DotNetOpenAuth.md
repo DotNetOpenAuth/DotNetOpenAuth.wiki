@@ -37,14 +37,14 @@ To get the build to work in the IDE without doing any signing changes, you need 
 
 If you want to build the library for use on another computer, when compiling v3.3 of later, you need to generate your own signing key file and build with that. Here is how you can do that:
 
-`# one-time setup
-  sn -k mykeyfile.pfx
-  sn -i mykeyfile.pfx mykeycontainer
-  sn -p mykeyfile.pfx mykeyfile.pub
-  sn -q -t mykeyfile.pub   # to print the public key token that you just generated to the console
-  sn -Vr *,<YourPublicKeyTokenHere>
+    # one-time setup`
+    sn -k mykeyfile.pfx`
+    sn -i mykeyfile.pfx mykeycontainer`
+    sn -p mykeyfile.pfx mykeyfile.pub
+    sn -q -t mykeyfile.pub   # to print the public key token that you just generated to the console
+    sn -Vr *,<YourPublicKeyTokenHere>
 
-  # any time you build at the command line
-  msbuild /p:KeyPairContainer=mykeycontainer,PublicKeyFile="<full path to your public key>mykeyfile.pub"`
+    # any time you build at the command line
+    msbuild /p:KeyPairContainer=mykeycontainer,PublicKeyFile="<full path to your public key>mykeyfile.pub"`
 
 That’s it. You’re ready to start coding.
