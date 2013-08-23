@@ -1,4 +1,4 @@
-##Quickstart – Environment## 
+##Quickstart – Environment
 
 > This is a copy of a page that was hosted at [http://www.dotnetopenauth.net/developers/quickstart-environment/](http://www.dotnetopenauth.net/developers/quickstart-environment/) in 2010 but appears to have disappeared from the internet. I had to dig this page out of the [Wayback Machine](http://web.archive.org/web/20100922060921/http://www.dotnetopenauth.net/developers/quickstart-environment/) and follow the instructions to get DotNetOpenAuth building
 
@@ -37,7 +37,7 @@ To get the build to work in the IDE without doing any signing changes, you need 
 
 If you want to build the library for use on another computer, when compiling v3.3 of later, you need to generate your own signing key file and build with that. Here is how you can do that:
 
-` # one-time setup
+`# one-time setup
   sn -k mykeyfile.pfx
   sn -i mykeyfile.pfx mykeycontainer
   sn -p mykeyfile.pfx mykeyfile.pub
@@ -45,7 +45,6 @@ If you want to build the library for use on another computer, when compiling v3.
   sn -Vr *,<YourPublicKeyTokenHere>
 
   # any time you build at the command line
-  msbuild /p:KeyPairContainer=mykeycontainer,PublicKeyFile="<full path to your public key>mykeyfile.pub"
-`
+  msbuild /p:KeyPairContainer=mykeycontainer,PublicKeyFile="<full path to your public key>mykeyfile.pub"`
 
 That’s it. You’re ready to start coding.
