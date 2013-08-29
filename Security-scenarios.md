@@ -86,6 +86,9 @@ _Listing 2_
 
 ```c#
 
+using DotNetOpenAuth.OAuth2;
+using DotNetOpenAuth.Messaging;
+
 public class SecureController : Controller
 {
         public ActionResult OAuth()
