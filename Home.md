@@ -12,6 +12,6 @@ To simplify interoperability between your relying party and all the Providers ou
 
 ## Boosting security
 
-If you running a relying party that has particularly high security requirements and the standard OpenID security profile isn't sufficient, there are things you can do to further boost security.
+If you are running a relying party that has particularly high security requirements and the standard OpenID security profile isn't sufficient, there are things you can do to further boost security.
 
 [Roadmap](wiki/Roadmap)
