@@ -12,7 +12,7 @@
 * [[Enhancements]]
 
 *API Documentation*
-* [Online API documentation](http://docs.dotnetopenauth.net/master/) 
+* [Online API documentation](http://www.nudoq.org/#!/Projects/DotNetOpenAuth) 
 
 *Help?*
 * [[Community]]
