@@ -167,7 +167,6 @@ Once the data of the user has been stored in the session, a session cookie may b
 ```c#
 	
 	var google = new GoogleProxy();
-	var google = new GoogleProxy();
 	var tv = new TokenValidator();
 	
 	dynamic tokenInfo = google.GetTokenInfo(auth.AccessToken);
