@@ -14,7 +14,7 @@ GitHub makes it very easy to fork projects so that you can make your own changes
 
 ## Branch management
 
-Whether you contribute directly to the main project or to a fork of the project, it is important to understand how branches are managed in this project. The masterbranch is where most feature work occurs. It is generally not a stable branch and should not be used in production. As the next major release approaches, we branch off of master with a name of the convention vx.y. At this point, only bug fixes get checked into this stabilization branch. Once the branch is stable enough for a release, we tag a commit with the full version number of that release.
+Whether you contribute directly to the main project or to a fork of the project, it is important to understand how branches are managed in this project. The **master** branch is where most feature work occurs. It is generally not a stable branch and should not be used in production. As the next major release approaches, we branch off of master with a name of the convention vx.y. At this point, only bug fixes get checked into this stabilization branch. Once the branch is stable enough for a release, we tag a commit with the full version number of that release.
 
 A single vx.y branch may provide several releases. For example, the v2.5 branch has been tagged at versions v2.5.0.8281, v2.5.1.8313, etc. when sufficient bug fixes since the last release in a particular branch justifies another minor release.
 
