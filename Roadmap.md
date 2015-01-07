@@ -1,3 +1,7 @@
+# v4.4
+
+* Removal of dependency upon log4net.  Using [LibLog](https://github.com/damianh/LibLog) developers can easily switch out their own logging framework.
+
 # v5.0
 
 v5.0 is finishing up. Here are the highlights:
